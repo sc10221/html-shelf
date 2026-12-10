@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why TDD made the agent threads slow</title>
+<meta name="description" content="Two agent runs that built a Blender add-on test-first took 9 and 31+ hours. The TDD loop was not the root cause. A 25-minute test run was.">
+<meta name="keywords" content="tdd, agents, testing, blender, performance">
+<meta name="date" content="2026-12-10">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1c1917; --muted: #78716c; --line: #e7e5e4; --accent: #2563eb;
+    --panel: #fafaf9; --bad: #dc2626; --good: #16a34a; --code: #f5f5f4;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0c0a09; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --accent: #60a5fa;
+            --panel: #1c1917; --bad: #f87171; --good: #4ade80; --code: #1c1917; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 32px; }
+  a { color: var(--accent); }
+  .back { font-size: .9rem; }
+  code { font: .88em/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+
+  .answer { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 16px 18px; margin: 0 0 32px; }
+  .answer p { margin: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--panel); }
+  .stat b { display: block; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .85rem; }
+
+  .bars { margin: 20px 0 8px; display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; align-items: center; font-size: .9rem; }
+  .bar { height: 26px; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; min-width: max-content; }
+  .bar.slow { background: var(--bad); }
+  .bar.fast { background: var(--good); }
+  .caption { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+
+  ol.causes { padding-left: 0; list-style: none; counter-reset: c; }
+  ol.causes > li { counter-increment: c; position: relative; padding: 0 0 16px 40px; }
+  ol.causes > li::before { content: counter(c); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; font-size: .85rem; font-weight: 600; }
+  ol.causes p { margin: 0; }
+
+  .fix { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 0 0 12px; }
+  .fix p { margin: 6px 0 0; }
+  .fix ul { margin: 6px 0 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 1px 8px; border-radius: 99px; border: 1px solid currentColor; margin-left: 6px; vertical-align: 2px; }
+  .tag.high { color: var(--good); }
+  .tag.med { color: var(--accent); }
+  .tag.low { color: var(--muted); }
+
+  @media (max-width: 420px) {
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../../">All pages</a></p>
+  <h1>Why TDD made the agent threads slow</h1>
+  <p class="lede">Two coding-agent runs built a Blender add-on test-first, one ticket per subagent. One took 9 hours and the other has run for more than 31. Here is where the time went and how to get it back.</p>
+
+  <div class="answer">
+    <p><strong>Short answer.</strong> TDD multiplies the cost, but it isn't the root cause. One test run in this project takes 20 to 30 minutes or more, and the red to green loop runs tests many times per ticket.</p>
+  </div>
+
+  <h2>What the threads show</h2>
+  <p>The project is a Blender 5.3 add-on that turns text into rounded, printable letters. Its tests run in headless Blender and check the evaluated geometry. An orchestrator agent split each spec into tickets and gave each ticket to an implementer subagent in its own git worktree. Each implementer was told to use a TDD skill whose rule is "one test, one minimal implementation per cycle."</p>
+
+  <div class="stats">
+    <div class="stat"><b>~9 h</b><span>first spec, 11 tickets</span></div>
+    <div class="stat"><b>31 h+</b><span>second spec, 8 tickets, not finished</span></div>
+    <div class="stat"><b>~20 min</b><span>full suite at 79 tests</span></div>
+    <div class="stat"><b>&gt;30 min</b><span>baseline at 178 tests, killed with no output</span></div>
+  </div>
+
+  <ul>
+    <li><strong>"ImpSpec: Blender Bubble Text Add-on".</strong> About 9 hours for 11 tickets. When the suite reached 79 tests, the orchestrator reported that it "now takes about 20 minutes, which slows every merge."</li>
+    <li><strong>"ImpSpec: Bubble Text Add-on Improvements".</strong> Still open after 31 hours. The baseline run hit the 30-minute background limit before it printed one test line. The suite now has 178 tests.</li>
+  </ul>
+
+  <h2>Where the time went</h2>
+  <ol class="causes">
+    <li>
+      <h3>The only way to run a test is the whole suite</h3>
+      <p>The test runner splits the suite into shards by class. It can't run one test or one class. A red to green cycle should take seconds, but here each one costs a full run of 20 to 30 minutes. Ten cycles in one ticket means hours.</p>
+    </li>
+    <li>
+      <h3>The suite ran many times per ticket</h3>
+      <p>One ticket could see a baseline run before any change, a run after the change, a run after merging the integration branch tip, and a rerun by the orchestrator after the merge. Some of those reruns tested a commit that had already passed. A fast-forward merge doesn't change the code, so rerunning there proves nothing new.</p>
+    </li>
+    <li>
+      <h3>The CPU was oversubscribed</h3>
+      <p>Three implementers each started 4 Blender shards, which is 12 Blender processes on a 12-core machine, often with a benchmark running too. Every run slowed down, and the benchmark agents had to hold their other runs to keep the timings clean.</p>
+    </li>
+    <li>
+      <h3>Background waits caused restarts</h3>
+      <p>Implementers started the suite in the background and returned "interim" results. The orchestrator then had to send them back to finish, which happened four times across the two threads. In the second thread, the orchestrator was also woken for almost every test line, dozens of times, to post "the suite is still running, another test passed."</p>
+    </li>
+    <li>
+      <h3>Work was redone</h3>
+      <p>Both orchestrators ran on Haiku 5.5. The first ticket took three attempts, and one of them used numpy and was thrown away. The solver work also needed several rounds. The implementers' model wasn't checked. If they inherited Haiku, that would explain many of the red suites and wrong turns on hard numerical geometry.</p>
+    </li>
+    <li>
+      <h3>Some time was spent waiting on a person</h3>
+      <p>Several runs stopped for design decisions, and some of those waits ran for hours. The stops were reasonable. They still add wall-clock time.</p>
+    </li>
+  </ol>
+
+  <h2>One cycle, before and after</h2>
+  <p>Fixes 1 and 4 below change what a single TDD cycle costs.</p>
+  <div class="bars" role="img" aria-label="Time per TDD cycle: about 25 minutes now, under 1 minute with a test filter and a fast tier">
+    <div class="bar-row"><span>Now: full suite</span><div class="bar slow" style="width:100%">~25 min</div></div>
+    <div class="bar-row"><span>With a filter</span><div class="bar fast" style="width:4%">&lt;1 min</div></div>
+  </div>
+  <p class="caption">Ten cycles per ticket: about 4 hours now, under 10 minutes with the filter, plus one full run before reporting.</p>
+
+  <h2>How to speed it up</h2>
+  <p>Ordered by impact, largest first.</p>
+
+  <div class="fix">
+    <h3>1. Add a test filter <span class="tag high">high</span></h3>
+    <p>Let the runner take a name pattern. Python's unittest supports this through <code>loader.testNamePatterns</code>.</p>
+<pre><code>python tests/run_tests.py -k HeightModelTests
+python tests/run_tests.py -k test_thin_l_is_shorter</code></pre>
+    <p>Then tell implementers to run only the test they're writing inside the TDD loop, and the full suite once, before they report.</p>
+  </div>
+
+  <div class="fix">
+    <h3>2. Add a fast tier that runs outside Blender <span class="tag high">high</span></h3>
+    <p>The solver, the height model, the overflow math and the printability analysis are mostly numpy. If that logic sits in modules that don't import <code>bpy</code>, plain Python can test it in under a second. Keep the Blender tests for the checks that need Blender: operators, properties, evaluated geometry and export.</p>
+  </div>
+
+  <div class="fix">
+    <h3>3. Make the Blender tests cheaper <span class="tag med">medium</span></h3>
+    <ul>
+      <li>Build each font's text object once per class in <code>setUpClass</code>, not in every test.</li>
+      <li>Use a coarser grid wherever a test isn't checking fine shape.</li>
+      <li>Put the studio and render tests in a separate, opt-in group.</li>
+    </ul>
+  </div>
+
+  <div class="fix">
+    <h3>4. Run the full suite less often <span class="tag high">high</span></h3>
+    <p>Skip the baseline run. Don't rerun after a fast-forward merge. When several parallel branches merge, run the suite once on the final result, not after each merge.</p>
+  </div>
+
+  <div class="fix">
+    <h3>5. Cap concurrency at the core count <span class="tag med">medium</span></h3>
+    <p>With 3 implementers, set the worker count to 2 per run, or let only one full suite run at a time. Run benchmark tickets alone.</p>
+  </div>
+
+  <div class="fix">
+    <h3>6. Fix the implementer brief <span class="tag low">low</span></h3>
+    <p>Add this line: "Run the suite and wait for it to exit before you report. Don't monitor it line by line, and don't return interim results."</p>
+  </div>
+
+  <div class="fix">
+    <h3>7. Use a stronger model for implementers <span class="tag med">medium</span></h3>
+    <p>Use Sonnet or Opus for implementers on solver and geometry tickets. Haiku can stay as the orchestrator, which only tracks tickets and merges.</p>
+  </div>
+
+  <h2>Takeaway</h2>
+  <p>TDD works when one cycle takes seconds. Before you send agents to work test-first, check that a single test can run on its own and how long that takes. If one test takes minutes, fix the test runner before you start the TDD tickets.</p>
+</main>
+</body>
+</html>
