@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sony OCELLUS on a RED KOMODO 6K, into Unreal</title>
+<meta name="description" content="Illustrated setup guide: mount, cable, sync, map and calibrate the OCELLUS ASR-CT1 tracker on a KOMODO 6K, then drive an Unreal camera over free-d.">
+<meta name="keywords" content="virtual production, camera tracking, unreal engine, ocellus, red komodo, free-d">
+<meta name="date" content="2026-12-22">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef2f1;--panel:#fff;--ink:#14201f;--muted:#536260;--line:#c9d3d1;--soft:#e2e9e7;
+  --body:#dbe3e1;--dark:#2b3937;
+  --usb:#13804f;--sdi:#1c66c4;--enc:#b8520e;--lan:#6f46bd;--gen:#b3265f;--tc:#7a6800;
+  --warn:#8f4300;--warnbg:#fbeee0;--good:#13804f;--yellow:#c79a00;--red:#c22f2f;
+  --head:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;
+  --text:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1615;--panel:#17211f;--ink:#e7eeec;--muted:#9db0ad;--line:#33423f;--soft:#1f2b29;
+  --body:#2b3a37;--dark:#0a100f;
+  --usb:#4cc48d;--sdi:#6aa9f7;--enc:#f0935a;--lan:#b195f0;--gen:#f07aa8;--tc:#d6c04a;
+  --warn:#f2b27a;--warnbg:#2e2114;--good:#4cc48d;--yellow:#e5bd3c;--red:#f17a7a;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--text)}
+a{color:var(--sdi)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
+header.top,main{min-width:0}
+.back{font-size:.9rem;margin:0 0 28px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.5vw,3.5rem);margin:0 0 14px;letter-spacing:-.01em;max-width:17ch}
+.lede{font-size:1.15rem;max-width:62ch;margin:0 0 26px;color:var(--muted)}
+h2{font-size:1.75rem;margin:0 0 10px;display:flex;gap:14px;align-items:baseline}
+h2 .n{font-size:1.05rem;color:var(--panel);background:var(--ink);border-radius:4px;padding:2px 9px;flex:none}
+h3{font-size:1.18rem;margin:28px 0 6px}
+section{padding:44px 0 6px;border-top:1px solid var(--line);margin-top:38px}
+p,li{max-width:70ch}
+ol,ul{padding-left:1.4em}
+li{margin:.35em 0}
+code,.m{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:.1em .35em;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--dark);color:#e7eeec;padding:14px 16px;border-radius:6px;overflow-x:auto;font:14px/1.5 var(--mono)}
+b.ui{font-weight:600}
+nav.toc{font-size:.95rem;margin-top:22px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+nav.toc a{display:block;padding:5px 10px;border:1px solid var(--line);border-radius:4px;text-decoration:none;color:var(--ink);background:var(--panel)}
+nav.toc a:hover{border-color:var(--ink)}
+@media (min-width:1080px){
+  .wrap{grid-template-columns:190px minmax(0,1fr)}
+  header.top{grid-column:1/-1}
+  nav.toc{position:sticky;top:20px;align-self:start;margin-top:38px;border-top:1px solid var(--line);padding-top:18px}
+  nav.toc ol{display:block}
+  nav.toc a{border:0;background:none;padding:4px 0;color:var(--muted)}
+  nav.toc a:hover{color:var(--ink);text-decoration:underline}
+}
+figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure .scroll{overflow-x:auto;padding:14px}
+figure svg{display:block;width:100%;height:auto;margin:auto}
+figure svg.wide{min-width:680px}
+figcaption{border-top:1px solid var(--line);padding:10px 16px;font-size:.93rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.two figure{margin:0}
+.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0;padding:0;list-style:none}
+.four li{background:var(--panel);padding:16px 18px;margin:0;font-size:.97rem}
+.four b{display:block;font-family:var(--head);font-size:1.12rem;margin-bottom:3px}
+.note{background:var(--warnbg);border-radius:6px;padding:13px 17px;margin:18px 0;max-width:74ch}
+.note b:first-child{color:var(--warn)}
+.tw{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--head);font-weight:600;background:var(--soft)}
+.sw{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:9px;vertical-align:middle}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:22px 0}
+.tool h3{margin-top:0}
+.rates{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px;border:0;padding:0}
+.rates label{cursor:pointer}
+.rates input{position:absolute;opacity:0}
+.rates span{display:block;padding:7px 14px;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-size:.95rem}
+.rates input:checked+span{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.rates input:focus-visible+span,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sdi);outline-offset:2px}
+.verdict{font-weight:600;margin:0 0 8px}
+.verdict.ok{color:var(--good)}.verdict.no{color:var(--red)}
+.inputs{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.inputs label{font-size:.9rem;color:var(--muted);display:grid;gap:4px}
+.inputs input,.inputs select{font:1rem var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:9.2em}
+.inputs select{width:auto;max-width:100%}
+.check{list-style:none;padding:0}
+.check li{border-bottom:1px solid var(--line);margin:0;max-width:none}
+.check label{display:flex;gap:12px;padding:11px 2px;cursor:pointer}
+.check input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--good)}
+.check span{max-width:70ch}
+.src{font-size:.95rem}
+/* svg */
+svg text{font-family:var(--text);fill:var(--ink);font-size:13px}
+svg .t{font-family:var(--head);font-size:15px;font-weight:600}
+svg .s{font-size:12px;fill:var(--muted)}
+svg .inv{fill:#eef4f2}
+.bx{fill:var(--body);stroke:var(--ink);stroke-width:1.5}
+.dk{fill:var(--dark);stroke:var(--ink);stroke-width:1.5}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.5}
+.th{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.dim{fill:none;stroke:var(--muted);stroke-width:1.2}
+.c{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.c-usb{stroke:var(--usb)}.c-sdi{stroke:var(--sdi)}.c-enc{stroke:var(--enc)}.c-lan{stroke:var(--lan)}.c-gen{stroke:var(--gen)}.c-tc{stroke:var(--tc)}
+.f-usb{fill:var(--usb)}.f-sdi{fill:var(--sdi)}.f-enc{fill:var(--enc)}.f-lan{fill:var(--lan)}.f-gen{fill:var(--gen)}.f-tc{fill:var(--tc)}
+.b-usb{background:var(--usb)}.b-sdi{background:var(--sdi)}.b-enc{background:var(--enc)}.b-lan{background:var(--lan)}.b-gen{background:var(--gen)}.b-tc{background:var(--tc)}
+.view{fill:var(--sdi);opacity:.2}
+.blue{fill:var(--sdi);opacity:.55}.yel{fill:var(--yellow);opacity:.75}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav.toc{display:none}.wrap{display:block}section{break-inside:auto}figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <p class="back"><a href="../../">All pages</a></p>
+  <h1>OCELLUS on a KOMODO 6K, into Unreal</h1>
+  <p class="lede">How to mount, cable, sync, map and calibrate Sony's OCELLUS tracker (ASR-CT1) on a RED KOMODO 6K with the KOMODO Expander Module, then drive a camera in Unreal Engine over free-d.</p>
+  <ul class="four">
+    <li><b>Use the lens encoders</b>Sony's tested list for lens data over SDI has only Sony cameras. Set Lens Data Source to Encoder.</li>
+    <li><b>Shoot 23.98, 29.97 or 59.94</b>The KOMODO's SDI output offers only those three rates, and OCELLUS must match the SDI rate.</li>
+    <li><b>Measure your own offset</b>Sony publishes offsets for VENICE, BURANO and FX6, not for KOMODO.</li>
+    <li><b>Leave web UI Nodal Offset at 0</b>Correct the lens's nodal point once, in Unreal's Lens File.</li>
+  </ul>
+</header>
+
+<nav class="toc" aria-label="Steps"><ol>
+  <li><a href="#wiring">1 Wiring</a></li><li><a href="#mount">2 Mount</a></li><li><a href="#login">3 Log in</a></li><li><a href="#sync">4 Frame rate and sync</a></li><li><a href="#lens">5 Lens encoders</a></li><li><a href="#offset">6 Sensor offset</a></li><li><a href="#map">7 Map</a></li><li><a href="#origin">8 Origin</a></li><li><a href="#unreal">9 Unreal</a></li><li><a href="#lensfile">10 Lens File</a></li><li><a href="#test">11 Test</a></li><li><a href="#record">12 Record FBX</a></li><li><a href="#fix">Fix a problem</a></li><li><a href="#daily">Each shoot day</a></li><li><a href="#sources">Limits and sources</a></li>
+</ol></nav>
+
+<main>
+<section id="wiring">
+<h2><span class="n">1</span>Wiring</h2>
+<p>OCELLUS has three parts: a sensor unit that sees the room, a processing box that works out the camera position, and encoders that read the lens rings. The colours below mean the same cable everywhere on this page.</p>
+<figure><div class="scroll">
+<svg class="wide" viewBox="0 0 860 500" role="img" aria-label="Wiring diagram: sensor unit, encoders and KOMODO SDI go into the processing box. The box sends free-d to the Unreal PC over LAN. A sync generator feeds genlock and timecode to both the box and the KOMODO Expander Module.">
+  <!-- sensor -->
+  <polygon class="dk" points="62,72 82,40 150,40 170,72 150,92 62,92"/><circle cx="116" cy="62" r="9" fill="var(--sdi)"/>
+  <text class="t" x="62" y="28">Sensor unit</text>
+  <!-- komodo -->
+  <rect class="bx" x="62" y="190" width="104" height="100" rx="6"/><rect class="dk" x="18" y="212" width="44" height="56" rx="3"/>
+  <text class="t" x="62" y="180">KOMODO 6K</text><text class="s" x="74" y="245">12G-SDI out</text>
+  <rect class="bx" x="62" y="296" width="104" height="58" rx="4"/><text x="72" y="318">Expander</text><text class="s" x="72" y="336">Genlock + TC</text>
+  <!-- encoders -->
+  <g><rect class="dk" x="20" y="120" width="34" height="34" rx="5"/><rect class="dk" x="66" y="120" width="34" height="34" rx="5"/><rect class="dk" x="112" y="120" width="34" height="34" rx="5"/>
+  <text class="inv" x="32" y="142">F</text><text class="inv" x="81" y="142">I</text><text class="inv" x="124" y="142">Z</text><path class="c c-enc" d="M54 137H66M100 137H112"/></g>
+  <text class="s" x="20" y="113">Lens encoders, daisy-chained</text>
+  <!-- box -->
+  <rect class="bx" x="400" y="40" width="190" height="330" rx="8"/><text class="t" x="414" y="64">Processing box, rear</text>
+  <g>
+   <rect class="dk" x="414" y="84" width="26" height="14" rx="6"/><text x="452" y="96">SENSOR (USB-C)</text>
+   <circle class="dk" cx="427" cy="137" r="11"/><text x="452" y="142">LENS (LEMO 7)</text>
+   <circle class="dk" cx="427" cy="240" r="11"/><text x="452" y="245">SDI IN</text>
+   <circle class="dk" cx="427" cy="292" r="11"/><text x="452" y="297">GENLOCK IN</text>
+   <circle class="dk" cx="427" cy="336" r="11"/><text x="452" y="341">TC IN</text>
+   <rect class="dk" x="552" y="180" width="24" height="22"/><text x="512" y="196">LAN</text>
+   <text class="s" x="452" y="116">not CONTROL</text>
+  </g>
+  <!-- pc -->
+  <rect class="bx" x="700" y="140" width="130" height="86" rx="6"/><text class="t" x="716" y="168">Unreal PC</text><text class="s" x="716" y="188">192.168.10.1</text><text class="s" x="716" y="206">UDP port 40000</text>
+  <!-- sync gen -->
+  <rect class="bx" x="250" y="424" width="210" height="58" rx="6"/><text class="t" x="266" y="448">Sync generator</text><text class="s" x="266" y="467">tri-level sync and LTC</text>
+  <!-- power -->
+  <rect class="bx" x="646" y="318" width="184" height="52" rx="6"/><text x="660" y="340">DC IN: 11 to 32 V</text><text class="s" x="660" y="358">up to about 56 W</text><path class="ln" d="M590 344H646"/>
+  <!-- cables -->
+  <path class="c c-usb" d="M168 68H340V91H414"/><path class="c c-enc" d="M146 137H416"/>
+  <path class="c c-sdi" d="M166 240H416"/>
+  <path class="c c-lan" d="M576 191H700"/>
+  <path class="c c-gen" d="M300 424V292H416M300 312H166"/><path class="c c-tc" d="M356 424V336H416M356 344H166"/>
+  <g font-weight="600"><text x="198" y="60" class="f-usb">Supplied 2 m USB-C</text><text x="198" y="129" class="f-enc">3 m encoder cable</text><text x="198" y="232" class="f-sdi">12G-rated BNC</text><text x="596" y="181" class="f-lan">free-d + web UI</text><text x="198" y="304" class="f-gen">Genlock</text><text x="198" y="362" class="f-tc">Timecode</text></g>
+</svg></div>
+<figcaption>Everything meets at the processing box. The sync generator feeds the camera and the tracker separately, so use a distribution amplifier or a generator with enough outputs.</figcaption></figure>
+
+<div class="tw"><table><thead><tr><th>Cable</th><th>From</th><th>To</th><th>Watch for</th></tr></thead><tbody>
+<tr><td><span class="sw b-usb"></span>USB-C, 2 m, supplied</td><td>Sensor unit</td><td>SENSOR</td><td>CONTROL is the same shape, sits directly above it, and is not used in software 1.0.</td></tr>
+<tr><td><span class="sw b-enc"></span>Encoder, LEMO 7-pin</td><td>First encoder OUT</td><td>LENS</td><td>Link the others IN to OUT with the 0.5 m cables.</td></tr>
+<tr><td><span class="sw b-sdi"></span>BNC, 12G-rated, shielded</td><td>KOMODO SDI</td><td>SDI IN</td><td>Carries picture and timecode. SDI OUT passes the picture on to a monitor.</td></tr>
+<tr><td><span class="sw b-gen"></span>BNC, 75 ohm</td><td>Sync generator</td><td>Expander Genlock <em>and</em> GENLOCK IN</td><td>Use a 1080-line signal. See <a href="#sync">step 4</a>.</td></tr>
+<tr><td><span class="sw b-tc"></span>BNC, 75 ohm</td><td>LTC source</td><td>Expander Timecode <em>and</em> TC IN</td><td>Set the source to free run.</td></tr>
+<tr><td><span class="sw b-lan"></span>Ethernet</td><td>LAN</td><td>Unreal PC or its switch</td><td>Keep it on a private network, not the internet.</td></tr>
+</tbody></table></div>
+<div class="note"><b>Protect the KOMODO's SDI port.</b> RED warns that a badly grounded accessory can damage it. Connect DC power to the box and power to the camera first. Leave the box switched to standby, as Sony asks when cables are changed. Plug the BNC into the box, then into the camera, then switch the box on. To remove it, switch the box to standby, unplug the BNC at the camera, and only then remove DC power.</div>
+</section>
+
+<section id="mount">
+<h2><span class="n">2</span>Mount</h2>
+<figure><div class="scroll">
+<svg class="wide" viewBox="0 0 820 390" role="img" aria-label="Side view of the KOMODO on a tripod with the sensor unit on a NATO rail above, at least 15 centimetres in front of the tripod's rotation centre.">
+  <path class="ln" d="M330 300L270 380M330 300L390 380M330 300V380"/><rect class="dk" x="296" y="284" width="68" height="16" rx="3"/>
+  <path class="th" d="M330 44V300"/>
+  <path class="ln" d="M182 278H500" stroke-width="5"/>
+  <rect class="bx" x="270" y="176" width="110" height="108" rx="6"/><text class="t" x="284" y="236">KOMODO</text>
+  <rect class="dk" x="380" y="194" width="112" height="70" rx="4"/><text class="inv" x="414" y="234">Lens</text>
+  <rect class="bx" x="282" y="142" width="86" height="34" rx="3"/><rect class="dk" x="268" y="128" width="226" height="12" rx="2"/>
+  <polygon class="dk" points="438,126 450,92 486,84 500,104 500,126"/><circle cx="478" cy="104" r="6" fill="var(--sdi)"/>
+  <path class="view" d="M474 92L424 26A83 83 0 0 1 553 66Z"/>
+  <rect class="bx" x="112" y="190" width="92" height="96" rx="6"/><text x="122" y="228">Processing</text><text x="122" y="246">box</text>
+  <g class="dim"><path d="M330 56H470M330 50v12M470 50v12"/></g><text class="t" x="336" y="40">15 cm or more</text>
+  <path class="dim" d="M522 134H496M522 110H504M522 160H370M276 340H330"/>
+  <text x="528" y="114">Sensor unit: keep all glass clean and clear</text><text x="528" y="139">NATO rail, supplied</text><text x="528" y="165">Top plate or cage on the 1/4-20 holes</text>
+  <text x="100" y="344">Rotation centre of the head</text><text x="100" y="310" class="s">Rod bracket takes 15 mm rods</text>
+</svg></div>
+<figcaption>Mount the sensor at least 15 cm (6 in) from the point the camera pans and tilts around. Sony says tracking drops off when it is closer.</figcaption></figure>
+<ol>
+  <li>Fix the NATO clamp to the sensor unit with a 3/16 inch hex wrench.</li>
+  <li>Fix the NATO rail base, or the rail itself, to a rigid top plate or cage with the supplied 1/4 or 3/8 inch screws. A top handle that flexes will show up as tracking error.</li>
+  <li>Slide the sensor on, seat the fall-prevention pin in the rail groove, and tighten the lever.</li>
+  <li>Place the sensor on the lens axis, left to right, if you can. One of your offsets is then zero.</li>
+  <li>Hang the processing box on 15 mm rods with the supplied bracket. Do not block the vents.</li>
+</ol>
+<h3>Point the sensor at things that stay still</h3>
+<p>The unit has five image sensors: Top, Left, Front, Right and Rear. It uses up to four at once. At least one must see fixed detail within about 10 m, and more is safer.</p>
+<div class="two three">
+  <figure><div class="scroll"><svg viewBox="0 0 300 170" role="img" aria-label="Studio: sensor on top, facing up"><path d="M20 14H280" stroke="var(--ink)" stroke-width="6" stroke-dasharray="14 7"/><path class="view" d="M190 88L110 22H270Z"/><rect class="dk" x="172" y="86" width="36" height="16"/><rect class="bx" x="110" y="104" width="70" height="46" rx="4"/><rect class="dk" x="180" y="112" width="50" height="30"/></svg></div><figcaption><b>Normal studio:</b> on top, facing up. It sees the grid and walls. Pan, Tilt and Roll are 0.</figcaption></figure>
+  <figure><div class="scroll"><svg viewBox="0 0 300 170" role="img" aria-label="LED volume: sensor facing up and backward, away from the LED wall"><path d="M20 14H150" stroke="var(--ink)" stroke-width="6" stroke-dasharray="14 7"/><rect x="276" y="14" width="10" height="138" fill="var(--gen)"/><path class="view" d="M108 88L20 24V96Z"/><path class="view" d="M108 88L20 24H140Z"/><rect class="dk" x="92" y="86" width="36" height="16"/><rect class="bx" x="98" y="104" width="70" height="46" rx="4"/><rect class="dk" x="168" y="112" width="50" height="30"/><text class="s" x="210" y="30">LED wall</text></svg></div><figcaption><b>LED volume:</b> on top, facing up and behind the camera, away from the moving wall. Turned round like this it should need Pan 180. Confirm that in the Sensor Offset view.</figcaption></figure>
+  <figure><div class="scroll"><svg viewBox="0 0 300 170" role="img" aria-label="Outdoors: sensor under the camera, facing down"><path class="ln" d="M10 160H290"/><path class="view" d="M150 100L70 158H240Z"/><rect class="bx" x="100" y="36" width="70" height="46" rx="4"/><rect class="dk" x="170" y="44" width="50" height="30"/><rect class="dk" x="132" y="84" width="36" height="16"/></svg></div><figcaption><b>Outdoors:</b> under the camera, facing down. Open sky has no detail to track. For Sony's back-and-down mount, set Pan 180 and Roll 180.</figcaption></figure>
+</div>
+</section>
+
+<section id="login">
+<h2><span class="n">3</span>Log in</h2>
+<figure><div class="scroll"><svg class="wide" viewBox="0 0 760 150" role="img" aria-label="Processing box at 192.168.10.30 connected to PC at 192.168.10.1, web UI going one way and free-d the other">
+<rect class="bx" x="20" y="30" width="190" height="90" rx="6"/><text class="t" x="36" y="62">Processing box</text><text x="36" y="86">192.168.10.30</text><text class="s" x="36" y="106">mask 255.255.255.0</text>
+<rect class="bx" x="550" y="30" width="190" height="90" rx="6"/><text class="t" x="566" y="62">Unreal PC</text><text x="566" y="86">192.168.10.1</text><text class="s" x="566" y="106">mask 255.255.255.0</text>
+<path class="c c-lan" d="M536 58H224"/><polygon class="f-lan" points="214,58 230,49 230,67"/><text x="284" y="48">Browser: https on port 443</text>
+<path class="c c-lan" d="M224 100H536"/><polygon class="f-lan" points="546,100 530,91 530,109"/><text x="292" y="124">free-d: UDP on port 40000</text></svg></div>
+<figcaption>Both ends must share the first three numbers. Any free last number works for the PC.</figcaption></figure>
+<ol>
+  <li>In Windows, set the wired adapter's IPv4 address to <code>192.168.10.1</code> and the mask to <code>255.255.255.0</code>.</li>
+  <li>Switch the box on and wait for its display. Run <code>ping 192.168.10.30</code>.</li>
+  <li>Open <code>https://192.168.10.30/webui/</code> in Chrome or Edge. Pass the certificate warning.</li>
+  <li>Log in with the factory user <code>asr-ct1</code> and password <code>ct-asr-ct1</code>. Set a new password of 12 to 31 characters with letters and numbers.</li>
+  <li>Set the clock in <b class="ui">Maintenance &gt; Time</b>. If the browser then refuses to connect, try another browser: the two clocks may disagree.</li>
+  <li>Check <b class="ui">Maintenance &gt; Information &gt; Version</b>. If it says 1.00, install <a href="https://www.sony.com/electronics/support/software/00379451">V1.10</a>. It reduces position jitter and accepts SDI from more cameras. The update steps are in the zip.</li>
+</ol>
+<p>Let free-d through the Windows firewall. In PowerShell, run as administrator:</p>
+<pre>New-NetFirewallRule -DisplayName "free-d" -Direction Inbound -Protocol UDP -LocalPort 40000 -Action Allow</pre>
+</section>
+
+<section id="sync">
+<h2><span class="n">4</span>Frame rate and sync</h2>
+<p>Four settings must agree: the KOMODO's time base, its SDI frequency, the OCELLUS system frequency, and the genlock signal. Pick your rate to see all of them.</p>
+<div class="tool" id="ratetool">
+  <h3>Frame-rate matcher</h3>
+  <fieldset class="rates" id="rates"><legend class="s" style="font-size:.9rem;color:var(--muted);padding:0 0 8px">Project frame rate</legend></fieldset>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <div class="tw" style="margin:0"><table><tbody id="rateout"></tbody></table></div>
+</div>
+<h3>On the KOMODO</h3>
+<ol>
+  <li>Set the project time base.</li>
+  <li>In <b class="ui">Menu &gt; Monitoring &gt; SDI</b>, set Resolution to 1080p and Frequency to your rate.</li>
+  <li>Turn off Guides, Tools and Overlay on SDI if Unreal or a compositor uses this picture.</li>
+  <li>In <b class="ui">Menu &gt; Audio / TC &gt; Timecode Source</b>, choose External if you feed LTC to the Expander.</li>
+</ol>
+<h3>On the OCELLUS</h3>
+<div class="tw"><table><thead><tr><th>System menu</th><th>With a sync generator</th><th>Without one</th></tr></thead><tbody>
+<tr><td>Basic Settings &gt; System Frequency</td><td colspan="2">Your rate. The unit may restart.</td></tr>
+<tr><td>Genlock &gt; Input Source</td><td>GENLOCK IN(Analog) for tri-level</td><td>SDI IN(Digital)</td></tr>
+<tr><td>Timecode &gt; Input Source</td><td>TC IN</td><td>SDI IN</td></tr>
+<tr><td>SDI Input &gt; Format Select</td><td colspan="2">Auto, then read back Input Format</td></tr>
+<tr><td>Genlock &gt; Reference Lock Type</td><td>Reads External (HD …)</td><td>Reads SDI IN</td></tr>
+</tbody></table></div>
+<p>For an LED volume, use the generator so the wall, camera and tracker share one clock. Timecode taken from SDI arrives several frames late, so data recorded against it is offset by those frames.</p>
+<h3>What the KOMODO's icons mean</h3>
+<div class="tw"><table><thead><tr><th>Icon</th><th>Green</th><th>Yellow</th><th>Red</th></tr></thead><tbody>
+<tr><td>GEN</td><td>SDI output is locked to genlock</td><td>Not used</td><td>Not locked. SDI frequency does not match the reference.</td></tr>
+<tr><td>TC</td><td>Connected and jammed</td><td>Jammed in the last 12 hours, but not since boot</td><td>Missing, or not jammed in the last 12 hours</td></tr>
+<tr><td>SYNC</td><td>Sensor locked to genlock and timecode</td><td>Genlock only, no timecode</td><td>Sensor rate does not match the reference</td></tr>
+</tbody></table></div>
+<p>Grey means no signal. A white TC icon means timecode was jammed this session and the cable is now unplugged.</p>
+</section>
+
+<section id="lens">
+<h2><span class="n">5</span>Lens encoders</h2>
+<p>The encoders turn with the lens rings. You teach OCELLUS where each ring starts and stops, and then what the marks on the ring mean.</p>
+<figure><div class="scroll"><svg class="wide" viewBox="0 0 780 270" role="img" aria-label="Three encoders meshed with the focus, iris and zoom rings, daisy-chained to the processing box">
+<rect class="bx" x="20" y="150" width="90" height="96" rx="6"/><text class="t" x="30" y="202">KOMODO</text>
+<rect class="dk" x="110" y="162" width="360" height="72" rx="4"/>
+<g fill="var(--muted)"><rect x="150" y="156" width="52" height="84"/><rect x="256" y="156" width="52" height="84"/><rect x="376" y="156" width="52" height="84"/></g>
+<text class="inv" x="158" y="202">Iris</text><text class="inv" x="262" y="202">Zoom</text><text class="inv" x="382" y="202">Focus</text>
+<path class="ln" stroke-width="4" d="M20 94H500"/><text class="s" x="22" y="86">15 or 19 mm rod</text>
+<g><circle class="bx" cx="176" cy="132" r="24"/><circle class="bx" cx="282" cy="132" r="24"/><circle class="bx" cx="402" cy="132" r="24"/>
+<rect class="dk" x="156" y="54" width="40" height="62" rx="5"/><rect class="dk" x="262" y="54" width="40" height="62" rx="5"/><rect class="dk" x="382" y="54" width="40" height="62" rx="5"/>
+<text class="inv t" x="173" y="82">I</text><text class="inv t" x="277" y="82">Z</text><text class="inv t" x="397" y="82">F</text></g>
+<path class="c c-enc" d="M196 66H262M302 66H382M422 66H580"/><text class="f-enc" x="200" y="46">0.5 m</text><text class="f-enc" x="318" y="46">0.5 m</text><text class="f-enc" x="476" y="54">3 m</text>
+<rect class="bx" x="580" y="36" width="170" height="70" rx="6"/><text class="t" x="596" y="66">Processing box</text><text class="s" x="596" y="86">LENS connector</text>
+<text x="500" y="140">Set each FIZ switch to its own ring.</text><text x="500" y="160">Two on the same letter raises an alarm.</text><text class="s" x="500" y="184">Gears supplied: 0.8, 0.6, 48p, 0.5, 0.4</text></svg></div>
+<figcaption>The order on the chain does not matter. The FIZ switch on each encoder tells the box which ring it reads.</figcaption></figure>
+<ol>
+  <li>In <b class="ui">System &gt; Lens &gt; Lens Data Source</b>, choose <b class="ui">Encoder</b>.</li>
+  <li>In <b class="ui">Lens Encoder</b>, click <b class="ui">Set Encoder</b> for each ring. Turn to the first stop, click Set, turn to the other stop, click Set. The first stops are zoom at widest, iris fully open, and focus at its closest mark.</li>
+  <li>Click <b class="ui">Edit Table</b>. Turn the ring to a mark, type the value printed there, click Add. Repeat along the ring, then click Done.</li>
+  <li>For a prime, tick <b class="ui">Static</b> under Zoom, enter the focal length, and click Set. You then need only two encoders.</li>
+  <li>Export the lens data to your computer. Name it by lens and date.</li>
+</ol>
+<p>Add more points where the marks crowd together, usually near infinity. The table is optional for Unreal if you send ring position, but FBX recording needs it.</p>
+<div class="note"><b>Use a lens with hard stops.</b> Many RF autofocus lenses focus electronically and their rings spin forever, so an encoder has no fixed start or end. Cine lenses, or lenses with mechanical focus on an EF or PL adapter, suit this better.</div>
+<div class="note"><b>Turning a ring while the box is off shifts the end points.</b> Redo step 2 after every power-up where a ring may have moved, and whenever a gear slips.</div>
+</section>
+
+<section id="offset">
+<h2><span class="n">6</span>Sensor offset</h2>
+<p>OCELLUS tracks its own sensor unit, but Unreal needs the position of the camera's imager. The sensor offset is the measured gap between them. Measure from the imager to the sensor unit, in millimetres.</p>
+<div class="tool">
+  <h3>Offset visualizer</h3>
+  <p style="margin:0">Enter your measurements and compare the picture with the real rig. The starting numbers are only an example.</p>
+  <div class="inputs">
+    <label>X: right of lens axis, mm<input type="number" id="ox" value="0" step="1"></label>
+    <label>Y: in front of imager, mm<input type="number" id="oy" value="120" step="1"></label>
+    <label>Z: above lens axis, mm<input type="number" id="oz" value="150" step="1"></label>
+    <label>Mounting<select id="om"><option value="0,0,0">Upright, facing forward</option><option value="180,0,0">Upright, turned to face back</option><option value="180,0,180">Back and down</option><option value="0,0,90">Sideways</option></select></label>
+  </div>
+  <div class="two">
+    <figure><div class="scroll"><svg viewBox="0 0 340 290" role="img" aria-label="Side view of sensor offset" id="side"></svg></div><figcaption>Side view, lens to the right</figcaption></figure>
+    <figure><div class="scroll"><svg viewBox="0 0 340 290" role="img" aria-label="Top view of sensor offset" id="plan"></svg></div><figcaption>Top view, lens pointing up the page</figcaption></figure>
+  </div>
+  <p id="offtext" aria-live="polite" style="margin-bottom:0"></p>
+</div>
+<ol>
+  <li>Find the KOMODO's imager. The focus plane symbol on either side of the body marks its depth. The centre of the lens mount gives its height and left-right position.</li>
+  <li>Find the sensor unit's reference. The L marks on its left and right sides and the T mark on top are there for this.</li>
+  <li>Measure X, Y and Z with the camera level. Use a square or plumb line instead of a diagonal tape.</li>
+  <li>Enter them in <b class="ui">Offset &gt; Sensor Offset</b> with Pan, Tilt and Roll. Compare with the Sensor Offset view.</li>
+  <li>Leave <b class="ui">Lens &gt; Nodal Offset</b> at 0.0 mm. Export the offset data.</li>
+</ol>
+<p>If you change Pan, Tilt or Roll, the X, Y and Z axes turn too. Follow the small axis graphic in the web UI when you measure. The visualizer above does not rotate its axes.</p>
+<div class="note"><b>Write the numbers on the rig.</b> If anyone slides the sensor along the rail, this step is no longer valid.</div>
+</section>
+
+<section id="map">
+<h2><span class="n">7</span>Map the space</h2>
+<p>You walk the sensor through the space once so it can learn the fixed detail around it. Tracking works only inside the volume you walked, up to roughly 250 to 400 m³.</p>
+<figure><div class="scroll"><svg class="wide" viewBox="0 0 800 330" role="img" aria-label="Top view of a mapping walk: parallel lanes one to one and a half metres apart, returning to the start. Blue squares are mapped, yellow squares are not.">
+<rect class="ln" x="20" y="20" width="520" height="270" rx="4"/><rect x="20" y="20" width="520" height="12" fill="var(--gen)"/><text class="s" x="230" y="48">LED wall or set</text>
+<g class="blue"><rect x="60" y="66" width="40" height="40"/><rect x="104" y="66" width="40" height="40"/><rect x="148" y="66" width="40" height="40"/><rect x="192" y="66" width="40" height="40"/><rect x="236" y="66" width="40" height="40"/><rect x="280" y="66" width="40" height="40"/><rect x="324" y="66" width="40" height="40"/><rect x="368" y="66" width="40" height="40"/>
+<rect x="60" y="136" width="40" height="40"/><rect x="104" y="136" width="40" height="40"/><rect x="148" y="136" width="40" height="40"/><rect x="192" y="136" width="40" height="40"/><rect x="236" y="136" width="40" height="40"/><rect x="280" y="136" width="40" height="40"/><rect x="324" y="136" width="40" height="40"/><rect x="368" y="136" width="40" height="40"/>
+<rect x="60" y="206" width="40" height="40"/><rect x="104" y="206" width="40" height="40"/><rect x="148" y="206" width="40" height="40"/><rect x="192" y="206" width="40" height="40"/><rect x="236" y="206" width="40" height="40"/><rect x="280" y="206" width="40" height="40"/><rect x="324" y="206" width="40" height="40"/><rect x="368" y="206" width="40" height="40"/></g>
+<g class="yel"><rect x="424" y="66" width="40" height="40"/><rect x="468" y="66" width="40" height="40"/></g>
+<path d="M80 226H388V156H80V86H388" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M388 86C430 150 420 268 340 268H92" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"/><polygon points="80,268 96,260 96,276" fill="var(--ink)"/>
+<circle cx="80" cy="226" r="8" fill="var(--ink)"/><text x="40" y="262">Start</text>
+<path class="dim" d="M446 156V226M440 156h12M440 226h12"/><text class="s" x="456" y="195">1 to 1.5 m</text>
+<g transform="translate(566,40)"><rect class="blue" width="20" height="20"/><text x="30" y="15">Blue: position known, mapped</text><rect class="yel" y="34" width="20" height="20"/><text x="30" y="49">Yellow: lost, nothing saved</text><text x="0" y="92">Walk at 1 m/s or slower.</text><text x="0" y="116">Keep the sensor facing as it</text><text x="0" y="134">will during the shoot.</text><text x="0" y="162">If it turns yellow, step back</text><text x="0" y="180">to blue and try again.</text><text x="0" y="208">Return to start, then Stop.</text></g></svg></div>
+<figcaption>Fill the whole camera area with blue. If the camera also moves up and down, repeat the walk at heights 1 to 1.5 m apart.</figcaption></figure>
+<ol>
+  <li>Prepare the room as it will be on the shoot: same lights, same large props, few people. Fixed objects that stay out of shot help tracking.</li>
+  <li>In the camera-image panel, open <b class="ui">Active Image Sensing</b>. For an LED volume, switch off the sensor that faces the wall. If the unit faces forward, use <b class="ui">Preset 1</b>, which drops Front. If it is turned to face back, use <b class="ui">Preset 2</b>, which drops Rear. Also drop any side that sees movement or blank sky.</li>
+  <li>Show a still, even image on the LED wall at shooting brightness.</li>
+  <li>Set <b class="ui">Exposure Adjustment</b> to Auto. Raise or lower EV until many green dots appear. If Auto fails, start by hand at ISO 25 and 2.0 ms, and raise ISO before lengthening the shutter.</li>
+  <li>Go to <b class="ui">Map &gt; Mapping &gt; Start</b>. Move until the lamp flashes green slowly, then walk the lanes.</li>
+  <li>Return to the start, click <b class="ui">Stop</b>, wait for the save, then export the map.</li>
+</ol>
+<p>You do not need the KOMODO for this. The sensor and box can be walked alone, then put back on the rig. To extend a map later, press Start while standing in a blue area.</p>
+<h3>Dark or flashing light</h3>
+<div class="tw"><table><thead><tr><th>Light on set</th><th>Visible light cut unit</th><th>IR LEDs</th></tr></thead><tbody>
+<tr><td>Steady, and the room is visible</td><td>Off the sensor</td><td>Off</td></tr>
+<tr><td>Dark</td><td>Fitted</td><td>On</td></tr>
+<tr><td>Flashing or changing</td><td>Fitted</td><td>On</td></tr>
+</tbody></table></div>
+<p>The IR LEDs reach only 4 to 5 m. With them on, infrared markers are not used as tracking points. Flashing infrared from other equipment can also stop a good map.</p>
+</section>
+
+<section id="origin">
+<h2><span class="n">8</span>Set the origin</h2>
+<p>The supplied glass chart tells OCELLUS where zero is and which way is forward. Unreal's stage will be built around this point, so place it on a mark you can find again.</p>
+<div class="two">
+<figure><div class="scroll"><svg viewBox="0 0 380 300" role="img" aria-label="Origin chart from above. The origin is at the top left corner mark. X runs right, Y runs forward, away from the chart.">
+<rect x="90" y="100" width="230" height="160" rx="8" class="bx"/>
+<g fill="var(--dark)"><rect x="110" y="120" width="48" height="36"/><rect x="206" y="120" width="0" height="0"/><rect x="252" y="120" width="48" height="36"/><rect x="158" y="156" width="47" height="36"/><rect x="205" y="156" width="47" height="36"/><rect x="110" y="192" width="48" height="36"/><rect x="252" y="192" width="48" height="36"/></g>
+<text class="s" x="166" y="248">Simplified pattern</text>
+<path d="M100 110V34" stroke="var(--good)" stroke-width="4"/><polygon points="100,22 92,38 108,38" fill="var(--good)"/><text x="112" y="36">Y: forward</text>
+<path d="M100 110H348" stroke="var(--red)" stroke-width="4"/><polygon points="362,110 346,102 346,118" fill="var(--red)"/><text x="306" y="96">X: right</text>
+<circle cx="100" cy="110" r="8" fill="var(--sdi)" stroke="var(--panel)" stroke-width="2"/><text class="t" x="8" y="128">Origin</text><text class="s" x="8" y="146">Z points up</text></svg></div><figcaption>Find the ORIGIN POINT mark at one corner. Turn the chart so Y points the way you want forward to be, normally at the wall.</figcaption></figure>
+<figure><div class="scroll"><svg viewBox="0 0 380 300" role="img" aria-label="Sensor one to two metres from the chart, swept left and right by at least one metre">
+<path class="ln" d="M20 262H360"/><rect x="140" y="254" width="100" height="8" fill="var(--sdi)"/><text x="156" y="284">Chart, 5 mm thick</text>
+<path class="view" d="M190 92L130 254H250Z"/><polygon class="dk" points="164,90 172,62 206,62 216,90"/>
+<path d="M70 76H142M238 76H310" stroke="var(--ink)" stroke-width="3"/><polygon points="56,76 72,67 72,85" fill="var(--ink)"/><polygon points="324,76 308,67 308,85" fill="var(--ink)"/>
+<text x="92" y="42">Sweep 1 m or more, both ways</text><path class="dim" d="M280 92V254M274 92h12M274 254h12"/><text x="290" y="178">1 to 2 m</text></svg></div><figcaption>The whole chart must stay in view of one image sensor. Keep the other sensors clear too.</figcaption></figure>
+</div>
+<ol>
+  <li>Check that <b class="ui">Tracking</b> says <b class="ui">Good</b> where you are standing.</li>
+  <li>Lay the chart flat, with nothing on it and no glare. Use only one chart.</li>
+  <li>Click <b class="ui">Map &gt; Origin Point &gt; Set</b>. Click the camera image that shows the chart.</li>
+  <li>Wait for blue dots on the chart. Red dots mean it is not read correctly.</li>
+  <li>Sweep left and right until the progress bar reaches 100%. Status changes to Done.</li>
+  <li>Export the map again. The origin is saved inside it.</li>
+</ol>
+<p>Zero height is the chart's top surface, which sits 5 mm above the floor. To make the floor exactly zero, adjust Z by 5 mm in <b class="ui">Fine Tuning</b>, then confirm the direction by touching something of known height. The second glass chart, for calibration, is not used in software 1.0.</p>
+</section>
+
+<section id="unreal">
+<h2><span class="n">9</span>Send it to Unreal</h2>
+<h3>OCELLUS: Network &gt; Tracking Data</h3>
+<div class="tw"><table><thead><tr><th>Setting</th><th>Value</th><th>Why</th></tr></thead><tbody>
+<tr><td>Stream Timing</td><td>Sync with System Frequency</td><td>One sample per frame. The alternative is a free-running 120 Hz.</td></tr>
+<tr><td>Transmission Delay</td><td>0 msec</td><td>Raise it only to line up with a late video feed.</td></tr>
+<tr><td>FreeDCameraID</td><td>255, the default</td><td>Appears in Unreal as "Camera 255". Give each tracker its own number.</td></tr>
+<tr><td>Data Format</td><td>Ring Position</td><td>Sends focus and zoom as 0 to 65,535 and iris as 0 to 4,095, which suits a Lens File.</td></tr>
+<tr><td>Destination &lt;1&gt;</td><td>Enable, <code>192.168.10.1</code>, <code>40000</code></td><td>The PC's address, with no mask. Click Apply, then Ping.</td></tr>
+</tbody></table></div>
+<p>Actual Value sends real units: focus in millimetres and zoom in micrometres, on a scale up to 16,777,214. A 50 mm lens arrives as 50,000, a tiny part of that range, so Ring Position is easier to work with in Unreal.</p>
+<h3>Unreal: Live Link</h3>
+<ol>
+  <li>Enable the <b class="ui">Live Link</b>, <b class="ui">Live Link FreeD</b> and <b class="ui">Camera Calibration</b> plugins. Check that LiveLinkCamera and LiveLinkLens are on too. Restart.</li>
+  <li>Open <b class="ui">Window &gt; Virtual Production &gt; Live Link</b>. Choose <b class="ui">Add Source &gt; LiveLinkFreeD Source</b>. Enter the PC's address and port <code>40000</code>. Epic's guide uses <code>0.0.0.0</code>, which listens on every adapter.</li>
+  <li>Wait for <b class="ui">Camera 255</b> with a green dot.</li>
+  <li>Select the FreeD source and enter the encoder ranges below. Tick <b class="ui">Is Valid</b> and <b class="ui">Use Manual Range</b> for each.</li>
+</ol>
+<div class="tw"><table><thead><tr><th>Encoder data</th><th>Format</th><th>Min</th><th>Max</th><th>Mask Bits</th></tr></thead><tbody>
+<tr><td>Focus Distance, Focal Length</td><td>Ring Position</td><td>0</td><td>65535</td><td>16777215</td></tr>
+<tr><td>Focus Distance, Focal Length</td><td>Actual Value</td><td>0</td><td>16777214</td><td>16777215</td></tr>
+<tr><td>User Defined (iris)</td><td>Ring Position</td><td>0</td><td>4095</td><td>4095</td></tr>
+</tbody></table></div>
+<p class="src">Sony's Unreal guide gives the first two rows. The iris row is worked out from the free-d table in the manual, where the lower 12 bits hold iris and the upper 4 hold a frame counter. Check it by turning the iris ring.</p>
+<h3>Unreal: the camera</h3>
+<ol>
+  <li>Add a Cine Camera Actor. Add a <b class="ui">Live Link Controller</b> component to it.</li>
+  <li>Set the subject to Camera 255, the role to Camera, and the controlled component to CameraComponent.</li>
+  <li>Set the filmback to the KOMODO format you record:</li>
+</ol>
+<div class="tw"><table><thead><tr><th>KOMODO format</th><th>Pixels</th><th>Sensor width</th><th>Sensor height</th></tr></thead><tbody>
+<tr><td>6K 17:9</td><td>6144 × 3240</td><td>27.03 mm</td><td>14.26 mm</td></tr>
+<tr><td>6K 2:1</td><td>6144 × 3072</td><td>27.03 mm</td><td>13.52 mm</td></tr>
+<tr><td>6K 2.4:1</td><td>6144 × 2592</td><td>27.03 mm</td><td>11.40 mm</td></tr>
+<tr><td>6K 16:9</td><td>5760 × 3240</td><td>25.34 mm</td><td>14.26 mm</td></tr>
+</tbody></table></div>
+<p>If you shoot 17:9 but send 1080p over SDI, the camera shrinks the whole frame and adds thin black bars above and below. Allow for those bars when you compare the live picture with Unreal.</p>
+<p>If you use Ring Position, zoom and focus will look wrong until the Lens File is in place. Position and rotation should already be right.</p>
+</section>
+
+<section id="lensfile">
+<h2><span class="n">10</span>Build the Lens File</h2>
+<figure><div class="scroll"><svg class="wide" viewBox="0 0 780 140" role="img" aria-label="Lens ring position becomes a 0 to 65535 number, then 0 to 1 in Live Link, then millimetres and centimetres through the Lens File">
+<g><rect class="bx" x="10" y="36" width="140" height="66" rx="6"/><text class="t" x="24" y="64">Lens ring</text><text class="s" x="24" y="84">turned halfway</text>
+<rect class="bx" x="214" y="36" width="140" height="66" rx="6"/><text class="t" x="228" y="64">free-d</text><text class="s" x="228" y="84">about 32,768</text>
+<rect class="bx" x="418" y="36" width="140" height="66" rx="6"/><text class="t" x="432" y="64">Live Link</text><text class="s" x="432" y="84">about 0.5</text>
+<rect class="bx" x="622" y="36" width="148" height="66" rx="6"/><text class="t" x="636" y="64">Lens File</text><text class="s" x="636" y="84">real mm and cm</text></g>
+<path class="c c-enc" d="M150 69H202M354 69H406M558 69H610"/><g class="f-enc"><polygon points="214,69 200,61 200,77"/><polygon points="418,69 404,61 404,77"/><polygon points="622,69 608,61 608,77"/></g></svg></div>
+<figcaption>The Lens File turns a ring position into a real focal length and focus distance. Sending the raw position keeps this conversion in one place.</figcaption></figure>
+<ol>
+  <li>In the Content Browser, right-click and choose <b class="ui">Miscellaneous &gt; Lens File</b>. Name it by camera format, lens and date.</li>
+  <li>Set the sensor size to match the table above. Assign the file under the Live Link Controller's Camera Calibration section. Sony's guide also adds a Lens component and sets Filmback Override to Lens File.</li>
+  <li>Open the Lens File. Turn each ring and check that the Raw FIZ Input moves smoothly from 0 to 1.</li>
+  <li>For <b class="ui">Focal Length</b>, turn the zoom to one end, press <b class="ui">+</b>, and enter the focal length in millimetres. Repeat at the other end and at points between. A prime needs one zoom position.</li>
+  <li>For <b class="ui">Focus</b>, do the same with measured distances in centimetres. Use at least eight points, closer together near minimum focus.</li>
+  <li>For tight AR overlays, also solve distortion and nodal offset with a rigid checkerboard. Sample several zoom and focus positions, because the nodal point moves.</li>
+</ol>
+<p>Sony's guide was written for Unreal 5.5, so menu names may differ in your version.</p>
+</section>
+
+<section id="test">
+<h2><span class="n">11</span>Test before you shoot</h2>
+<p>Do these in order. Each one isolates a single step, so the first failure tells you where to look. Your ticks are saved in this browser.</p>
+<ul class="check" id="checks">
+<li><label><input type="checkbox"><span><b>Locked:</b> KOMODO GEN is green, and SYNC is green, or yellow without timecode. OCELLUS shows the reference you chose, and Tracking is Good.</span></label></li>
+<li><label><input type="checkbox"><span><b>Still:</b> leave the camera locked off for a minute. Note how far X, Y and Z wander. That is your noise floor.</span></label></li>
+<li><label><input type="checkbox"><span><b>Direction:</b> move forward, right and up in turn. The Unreal camera moves the same way each time.</span></label></li>
+<li><label><input type="checkbox"><span><b>Scale:</b> move exactly 1 m along a tape. Unreal shows 100 units.</span></label></li>
+<li><label><input type="checkbox"><span><b>Offset:</b> pan and tilt on the spot. If the Unreal camera swings through a wide arc that the real one does not, recheck the sensor offset.</span></label></li>
+<li><label><input type="checkbox"><span><b>Lens:</b> turn each ring from stop to stop. Values move smoothly the right way and match the marks.</span></label></li>
+<li><label><input type="checkbox"><span><b>Field of view:</b> line up a real and a virtual object near the frame edge. They stay together through a zoom.</span></label></li>
+<li><label><input type="checkbox"><span><b>Return:</b> walk the whole move and come back to a floor mark. The position reads the same as when you left.</span></label></li>
+<li><label><input type="checkbox"><span><b>Show conditions:</b> repeat with the real wall content, lighting and crew. Tracking stays Good.</span></label></li>
+</ul>
+</section>
+
+<section id="record">
+<h2><span class="n">12</span>Record tracking to FBX</h2>
+<p>The box can also save the move to an SDXC card for post. FBX files store real lens values only, so the encoder tables from step 5 must exist.</p>
+<ol>
+  <li>Insert the card and choose <b class="ui">Recording &gt; Format SD Card</b>. This erases it.</li>
+  <li>Start and stop with <b class="ui">Tracking &gt; Rec</b>, or hold the Apply and Forward buttons on the box for one second.</li>
+  <li>To follow the camera's record button, set <b class="ui">Rec Trigger</b> to HD SDI Remote I/F and <b class="ui">Detect File Name on SDI</b> to Enable.</li>
+  <li>In Maya, set the project frame rate first, then drag the FBX in.</li>
+</ol>
+<div class="note"><b>Test the trigger with your KOMODO.</b> RED says its SDI carries timecode and metadata, but neither company confirms that OCELLUS reads a KOMODO's record flag or clip name. Roll the camera once. If File Name Source still says Manual or recording does not start, use the buttons and match by timecode.</div>
+</section>
+
+<section id="fix">
+<h2>Fix a problem</h2>
+<h3>Read the lamp first</h3>
+<div class="tw"><table><thead><tr><th>Lamp</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Steady green, yellow or red</td><td>Tracking is good, limited or lost</td></tr>
+<tr><td>Slow flash, green, yellow or red</td><td>Mapping is good, limited or lost</td></tr>
+<tr><td>Flashing green</td><td>Starting up or shutting down</td></tr>
+<tr><td>Flashing white</td><td>Updating</td></tr>
+<tr><td>Flashing red, faster for more serious faults</td><td>Caution, warning or error. Open Maintenance &gt; Alarm Log.</td></tr>
+</tbody></table></div>
+<div class="tw"><table><thead><tr><th>What you see</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody>
+<tr><td>Web page will not open</td><td>PC is on another network range</td><td>Set the PC to 192.168.10.x and ping the box. The box's display shows its current address.</td></tr>
+<tr><td>Password lost</td><td>It cannot be read back</td><td>On the box: System screen &gt; Option Menu &gt; Reset. Factory erases everything saved in the unit. Network resets only the network settings.</td></tr>
+<tr><td>Mismatch SDI</td><td>KOMODO SDI rate differs from system frequency</td><td>Match both in step 4.</td></tr>
+<tr><td>SU I/F Error</td><td>Sensor cable is in CONTROL, or loose</td><td>Move it to SENSOR.</td></tr>
+<tr><td>Position is right, lens is dead</td><td>Lens source is SDI IN, or two FIZ switches match</td><td>Choose Encoder and check the switches.</td></tr>
+<tr><td>Focus or zoom ends early</td><td>End points moved while the box was off</td><td>Run Set Encoder again.</td></tr>
+<tr><td>Lens runs backwards in Unreal</td><td>Direction differs</td><td>Use the Invert switch in OCELLUS or in Live Link, not both.</td></tr>
+<tr><td>OCELLUS is Good, Unreal gets nothing</td><td>Firewall, wrong destination, or another program using port 40000</td><td>Check the UDP rule, Destination &lt;1&gt;, and that only one program listens on the port.</td></tr>
+<tr><td>Tracking drops near the wall</td><td>Sensors see moving content or nothing fixed</td><td>Switch off the image sensor that faces the wall, turn the unit to face the ceiling behind, or add fixed objects.</td></tr>
+<tr><td>Tracking was fine yesterday</td><td>Lighting or large props changed</td><td>Restore them or make a new map. Reuse the same origin mark.</td></tr>
+<tr><td>Picture and CG drift apart in time</td><td>Video and tracking have different delays</td><td>Confirm genlock first, then measure and set a fixed delay.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="daily">
+<h2>Each shoot day</h2>
+<ol>
+  <li>Clean the sensor glass with a dry, soft cloth. Never use alcohol.</li>
+  <li>Check that the sensor and encoders have not moved on the rig.</li>
+  <li>Power up. Wait for the map check to finish, then move the camera until the lamp is steady green.</li>
+  <li>Run Set Encoder on every ring.</li>
+  <li>Check GEN and SYNC on the KOMODO, and Reference on OCELLUS.</li>
+  <li>Put the camera on a known floor mark and compare its position with yesterday's.</li>
+  <li>Export the map, offset and lens files after any change.</li>
+</ol>
+<div class="note"><b>Safety:</b> the unit contains magnets. Keep it away from people with pacemakers or programmable shunts. The box's top vent gets hot, and both charts are glass.</div>
+</section>
+
+<section id="sources">
+<h2>Limits and sources</h2>
+<p>This guide was assembled from the manuals and has not been run on a KOMODO rig. Treat these points as open until you test them:</p>
+<ul>
+  <li>Whether OCELLUS reads a KOMODO's record flag, clip name or any lens data over SDI. Sony's tested list has no RED cameras.</li>
+  <li>How the KOMODO behaves at 24, 25 or 50 fps, where its SDI cannot match.</li>
+  <li>Menu changes in firmware V1.10. The manual covers V1.0.</li>
+  <li>Guided lens calibration, automatic sensor offset and OpenTrackIO. Sony lists them for V2.0, in January 2027 or later.</li>
+</ul>
+<p>This page assumes the I/O module is RED's KOMODO Expander Module, with BNC Genlock and Timecode. Diagrams are original and not to scale.</p>
+<ul class="src">
+  <li><a href="https://www.sony.com/electronics/support/res/manuals/5071/dd83cb580e427d86e7c2dd56a1120ed3/50713901M.pdf">Sony ASR-CT1 Operating Instructions, software V1.0</a></li>
+  <li><a href="https://pro.sony/en_GB/product-resources/knowledge/ocellus-setup-guide">Sony OCELLUS Setup Guide V1.1</a></li>
+  <li><a href="https://pro.sony/en_GB/product-resources/knowledge/ocellus-unreal-engine-connection-guide">Sony OCELLUS Unreal Engine Connection Guide V1.0</a></li>
+  <li><a href="https://pro.sony/en_GB/product-resources/knowledge/ocellus-tracking-data-recording-guide">Sony OCELLUS Tracking Data Recording Guide V1.0</a></li>
+  <li><a href="https://pro.sony/en_GB/product-resources/knowledge/ocellus-sensor-unit-mounting-examples">Sony OCELLUS Sensor Unit Mounting Examples V1.0</a></li>
+  <li><a href="https://www.sony.com/electronics/support/software/00379451">Sony firmware V1.10</a></li>
+  <li><a href="https://www.usables.rent/wp-content/uploads/2026/09/red-komodo-6k-operation-guide-v21.pdf">RED KOMODO Operation Guide V2.1</a>, hosted by a rental house</li>
+  <li><a href="https://dev.epicgames.com/documentation/unreal-engine/live-link-freed--in-unreal-engine">Epic: Live Link FreeD</a></li>
+</ul>
+</section>
+</main>
+</div>
+<script>
+(function(){
+  var R={
+    '23.98':{ok:1,gen:'1080p 23.98, 1080PsF 23.98 or 1080i 47.95',sdi:'1080p, 1.5G'},
+    '24':{sys:'24',why:'KOMODO SDI has no 24.00 option, so OCELLUS cannot take its SDI at this rate.',alt:'23.98'},
+    '25':{sys:'25',why:'KOMODO SDI has no 25 option, so OCELLUS cannot take its SDI at this rate.',alt:'29.97 or 23.98'},
+    '29.97':{ok:1,gen:'1080i 59.94, 1080p 29.97 or 1080PsF 29.97',sdi:'1080p, 1.5G'},
+    '30':{why:'Neither the KOMODO SDI output nor OCELLUS offers 30.00.',alt:'29.97'},
+    '50':{sys:'50',why:'KOMODO SDI has no 50 option, so OCELLUS cannot take its SDI at this rate.',alt:'59.94'},
+    '59.94':{ok:1,gen:'1080i 59.94 or 1080PsF 29.97',sdi:'1080p, 3G'},
+    '60':{sys:'60',why:'KOMODO SDI has no 60.00 option, so OCELLUS cannot take its SDI at this rate.',alt:'59.94'}
+  };
+  var box=document.getElementById('rates');
+  Object.keys(R).sort(function(a,b){return a-b}).forEach(function(k){
+    var l=document.createElement('label');
+    l.innerHTML='<input type="radio" name="rate" value="'+k+'"'+(k==='23.98'?' checked':'')+'><span>'+k+'</span>';box.appendChild(l);
+  });
+  function rate(){
+    var k=box.querySelector('input:checked').value,r=R[k],v=document.getElementById('verdict'),rows;
+    if(r.ok){v.className='verdict ok';v.textContent=k+' works through the whole chain.';
+      rows=[['KOMODO project time base',k],['KOMODO SDI frequency',k+' Hz'],['SDI signal into OCELLUS',r.sdi],['OCELLUS system frequency',k],['Analog genlock both can share',r.gen],['Unreal frame rate',k]];
+    }else{v.className='verdict no';v.textContent='Avoid '+k+' on this rig. '+r.why;
+      rows=[['Use instead',r.alt],['If you must use it',r.sys?'Leave SDI IN unplugged. Set the system frequency to '+r.sys+' and feed GENLOCK IN and TC IN from a generator. Test the KOMODO\'s GEN and SYNC icons first.':'There is no matching OCELLUS setting.']];}
+    document.getElementById('rateout').innerHTML=rows.map(function(x){return '<tr><th scope="row">'+x[0]+'</th><td>'+x[1]+'</td></tr>'}).join('');
+  }
+  box.addEventListener('change',rate);rate();
+
+  function el(id){return document.getElementById(id)}
+  function num(id){var n=parseFloat(el(id).value);return isFinite(n)?n:0}
+  function off(){
+    var x=num('ox'),y=num('oy'),z=num('oz'),m=el('om').value.split(',');
+    var far=Math.max(170,Math.abs(x)+45,Math.abs(y)+45,Math.abs(z)+45),s=125/far,cx=170,cy=150;
+    function unit(px,py,w,h){return '<rect class="dk" x="'+(px-w*s/2)+'" y="'+(py-h*s/2)+'" width="'+w*s+'" height="'+h*s+'" rx="3"/><circle cx="'+px+'" cy="'+py+'" r="4" fill="var(--sdi)"/>'}
+    function img(){return '<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="var(--red)"/>'}
+    function lab(px,py,t){px=Math.min(272,Math.max(6,px));py=Math.min(284,Math.max(14,py));return '<text x="'+px+'" y="'+py+'">'+t+'</text>'}
+    var sx=cx+y*s,sy=cy-z*s;
+    el('side').innerHTML='<rect class="bx" x="'+(cx-70*s)+'" y="'+(cy-50*s)+'" width="'+95*s+'" height="'+101*s+'" rx="4"/><rect class="dk" x="'+(cx+25*s)+'" y="'+(cy-36*s)+'" width="'+100*s+'" height="'+72*s+'" rx="3"/>'
+      +unit(sx,sy,43,60)+'<path d="M'+cx+' '+cy+'V'+sy+'" stroke="var(--sdi)" stroke-width="2"/><path d="M'+cx+' '+sy+'H'+sx+'" stroke="var(--good)" stroke-width="2"/>'+img()
+      +lab(cx-62,(cy+sy)/2+4,'Z '+z)+lab((cx+sx)/2-14,sy-34*s-6,'Y '+y)+lab(cx-34,cy+22,'Imager');
+    var tx=cx+x*s,ty=cy-y*s;
+    el('plan').innerHTML='<rect class="bx" x="'+(cx-50*s)+'" y="'+(cy-25*s)+'" width="'+101*s+'" height="'+95*s+'" rx="4"/><rect class="dk" x="'+(cx-36*s)+'" y="'+(cy-125*s)+'" width="'+72*s+'" height="'+100*s+'" rx="3"/>'
+      +unit(tx,ty,86,43)+'<path d="M'+cx+' '+cy+'V'+ty+'" stroke="var(--good)" stroke-width="2"/><path d="M'+cx+' '+ty+'H'+tx+'" stroke="var(--red)" stroke-width="2"/>'+img()
+      +lab(cx-50*s-52,(cy+ty)/2+4,'Y '+y)+lab(tx+48*s,ty+4,'X '+x)+lab(cx-20,cy+22,'Imager');
+    function side(v,p,n,c){return v===0?c:Math.abs(v)+' mm '+(v>0?p:n)}
+    el('offtext').innerHTML='The sensor unit is '+side(y,'in front of','behind','level with')+' the imager, '+side(z,'above','below','level with')+' the lens axis, and '+side(x,'right','left','centred')+(x===0?' on it':' of it')+'. Enter <code>X '+x+'</code> <code>Y '+y+'</code> <code>Z '+z+'</code> <code>Pan '+m[0]+'</code> <code>Tilt '+m[1]+'</code> <code>Roll '+m[2]+'</code>'+(m.join()!=='0,0,0'?' and check the axis graphic, because the axes turn with this mounting.':'.');
+  }
+  ['ox','oy','oz','om'].forEach(function(i){el(i).addEventListener('input',off)});off();
+
+  var key='ocellus-komodo-checks',boxes=[].slice.call(document.querySelectorAll('#checks input'));
+  try{(JSON.parse(localStorage.getItem(key))||[]).forEach(function(v,i){if(boxes[i])boxes[i].checked=v})}catch(e){}
+  el('checks').addEventListener('change',function(){try{localStorage.setItem(key,JSON.stringify(boxes.map(function(b){return b.checked})))}catch(e){}});
+})();
+</script>
+</body>
+</html>
