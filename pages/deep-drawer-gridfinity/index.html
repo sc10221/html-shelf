@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep drawer packing with Gridfinity</title>
+<meta name="description" content="How to fill a 140 mm deep drawer with 3D-printed bins: height calculator, six layouts compared, a worked example and a first print batch.">
+<meta name="keywords" content="3d printing, gridfinity, storage, organizers, bambu lab">
+<meta name="date" content="2026-12-26">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15181a);--ink:light-dark(#1b1f22,#eef1f2);--soft:light-dark(#56616a,#a9b4bb);
+--steel:light-dark(#e6eaec,#22272a);--line:light-dark(#c9d0d4,#3a4247);--red:light-dark(#bf1f1a,#9c1814);
+--redtext:light-dark(#b01b16,#ff8a80);--bin:light-dark(#3c464d,#8d9aa2);--in:light-dark(#f7f9fa,#1b1f22);--yel:#ffd21f;--part:light-dark(#98a5ad,#5d6a72)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.n,button{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif}
+h1{font-size:clamp(34px,4.6vw,52px);line-height:1.05;margin:10px 0 14px;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(27px,3vw,36px);line-height:1.1;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h3{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:600}
+p{margin:0 0 14px;max-width:68ch}ul{margin:0;padding-left:20px}li{margin:0 0 9px;max-width:66ch}
+a{color:var(--redtext);text-underline-offset:3px}svg{display:block;width:100%;overflow:visible}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}.w{max-width:1180px;margin:auto}
+.steel{background:var(--steel)}.note{color:var(--soft);font-size:14.5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+/* hero */
+.hero{background:var(--red);color:#fff;padding-block:20px clamp(28px,4vw,52px)}.hero a{color:#fff}
+.hero .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.5vw,48px);align-items:center}
+.box{background:var(--in);color:var(--ink);border-radius:6px;padding:16px 16px 12px}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.read span{display:block;font-size:13px;color:var(--soft);line-height:1.25}.read b{font-size:25px;font-weight:600;line-height:1.15}
+#say{margin:10px 0 0;font-weight:600}#say.bad{color:var(--redtext)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font-size:15.5px;min-height:44px;padding:6px 14px;border:1.5px solid currentColor;border-radius:4px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--yel);color:#1b1f22;border-color:var(--yel)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}.box :focus-visible{outline-color:var(--redtext)}
+.f{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:12px}label{font-size:14.5px;display:grid;gap:4px}
+input[type=number],select{font:16px/1.2 inherit;font-family:inherit;min-height:44px;padding:6px 10px;border:0;border-radius:4px;background:#fff;color:#1b1f22;color-scheme:light}
+input[type=number]{width:92px}
+#ls{display:grid;gap:6px;margin-bottom:12px}.l{display:flex;align-items:center;gap:8px}.l b{width:112px;font-weight:600}.l button{width:44px;padding:0;font-size:20px}.l button.x{width:auto;padding:0 12px;font-size:14.5px}
+/* six */
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin-top:26px}
+.six .n{font-size:34px;line-height:1;margin:12px 0 2px;font-weight:600}.six p{font-size:14.5px;line-height:1.42;margin:0 0 6px}
+.six .best .n{display:inline-block;background:var(--yel);color:#1b1f22;padding:3px 7px 1px;margin-left:-7px}
+@media(max-width:980px){.six{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px}}
+@media(max-width:820px){.hero .g,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.six{grid-template-columns:repeat(2,minmax(0,1fr))}.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* bars */
+.bars{display:grid;gap:12px;margin:18px 0}.bars div>span{display:flex;justify-content:space-between;gap:12px;font-size:15px}.bars b{white-space:nowrap}.bars i{display:block;height:20px;background:var(--bin);margin-top:4px}.bars .hi i{background:var(--yel)}
+.cells{display:grid;grid-template-columns:21fr 42fr 126fr;gap:14px;align-items:end;margin:20px 0 14px;max-width:560px}.cells b{font-size:22px;display:block;line-height:1.2}.cells span{font-size:14px;line-height:1.3;display:block}
+.key{list-style:none;padding:0}.key li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}.key b{height:30px;display:grid;place-items:center;border-radius:3px;color:#fff;background:#3c464d}.key .y{background:var(--yel);color:#1b1f22}.key .r{background:var(--red)}
+.big{display:flex;flex-wrap:wrap;gap:14px 34px;margin:0 0 20px}.big div{font-size:15px;line-height:1.3}.big b{display:block;font-size:42px;line-height:1.05;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15.5px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:600}td:first-child{font-weight:600}
+code{font:14px/1.4 Consolas,ui-monospace,monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.check{list-style:none;padding:0;columns:2;column-gap:48px}.check li{break-inside:avoid}.check label{display:flex;gap:12px;font-size:16.5px;align-items:start;min-height:32px;cursor:pointer}.check input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:#bf1f1a}
+@media(max-width:600px){.check{columns:1}.stack{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em;color:var(--soft);font-weight:400}}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="w">
+<a href="../../">All pages</a>
+<div class="g"><div>
+<h1>Stack two layers to fill a deep drawer</h1>
+<p>In a 140 mm drawer, a lift-out tray on a tall bin holds about three times as much as one layer of 6U bins. Try your own stack here. Gridfinity heights count in units of 7 mm, written as U.</p>
+<div class="pre" id="pre" aria-label="Example stacks"></div>
+<div class="f"><label for="H">Clear height, mm<input type="number" id="H" min="40" max="400" value="140"></label>
+<label for="P">Baseplate<select id="P"><option value="0">Open plate, or none</option><option value="2.5">With magnet holes</option></select></label></div>
+<div id="ls"></div><button id="add">Add a layer on top</button>
+</div>
+<div class="box"><svg id="draw" role="img" aria-label="Side view of the drawer with your stack"></svg>
+<div class="read"><div><span>Top of stack</span><b class="n" id="o1"></b></div><div><span>Spare height</span><b class="n" id="o2"></b></div><div><span>Usable depth</span><b class="n" id="o3"></b></div><div><span>Drawer space used</span><b class="n" id="o4"></b></div></div>
+<p id="say" aria-live="polite"></p></div>
+</div></div></header>
+
+<section class="band"><div class="w">
+<h2>Six ways to use 140 mm</h2>
+<p>The percentage is how much of the full column can hold things, after floors, walls and the gap at the top. Filament and time are slicer estimates for a 126 × 84 mm footprint. The drawer unit is slightly larger.</p>
+<div class="six" id="six"></div>
+</div></section>
+
+<section class="band steel"><div class="w two">
+<div><h2>An open baseplate adds no height</h2>
+<svg id="joint" role="img" aria-label="Cross-section of two bin feet either side of a baseplate rib, all resting on the drawer floor"></svg></div>
+<div><h3>Count one lip and every floor</h3>
+<ul>
+<li><b>Height:</b> add the U numbers, multiply by 7, then add 4.4 mm for the top lip. Lower lips disappear because the next bin nests into them.</li>
+<li><b>Baseplate:</b> feet reach the drawer floor through a thin open plate. Plates with magnet holes lift bins by about 2.5 mm.</li>
+<li><b>Floors:</b> each standard bin loses 7 mm to its floor. Six shallow layers lose 42 mm.</li>
+<li><b>Closing gap:</b> in a 140 mm drawer, 18U leaves 9.6 mm. 19U leaves only 2.6 mm. 20U will not close.</li>
+</ul>
+<h3 style="margin-top:26px">Small bins waste the most floor area</h3>
+<div class="cells" id="cells"></div>
+<p>Print a wider bin with dividers instead of many tiny bins. Save half-cell bins for a leftover strip of 21 mm or more.</p></div>
+</div></section>
+
+<section class="band"><div class="w">
+<h2>A worked example, 380 × 450 mm</h2>
+<div class="two"><div><svg id="plan" role="img" aria-label="Top view of the example drawer layout"></svg></div>
+<div><div class="big"><div><b class="n">17 L</b>usable with this layout</div><div><b class="n">5.2 L</b>with one layer of 6U bins</div></div>
+<ul class="key">
+<li><b class="y">A</b><span><strong>Daily small parts.</strong> Divided 6U trays on top, spare stock in the 12U bins below.</span></li>
+<li><b class="r">B</b><span><strong>Flat things on edge.</strong> Zip bags, cards, sandpaper and circuit boards in a plain 130 mm box. A 4×6 inch bag on its long edge is 102 mm tall.</span></li>
+<li><b>C</b><span><strong>Tall or bulky things.</strong> Single 18U bins with no lip.</span></li>
+<li><b>D</b><span><strong>Dropper bottles.</strong> A two-bottle upright holder, about 124 mm to the tip.</span></li>
+<li><b>E</b><span><strong>Rarely used stock.</strong> Three 6U bins in a stack.</span></li></ul>
+<p>The grid is 9 × 10 cells. The full set needs about 2.1 kg of filament and 48 hours, if each part prints alone.</p></div></div>
+</div></section>
+
+<section class="band steel"><div class="w two">
+<div><h2>Narrow, tall bins tip first</h2>
+<p>This is the sideways force that tips a loose, full 18U stack. It ignores help from neighbours and the baseplate.</p>
+<div class="bars" id="tip"></div>
+<ul><li>Make tall bins at least two cells wide, and pack them against each other.</li><li>Give each tray the same footprint as the bin below. If it is smaller, add lip notches to the lower bin.</li></ul></div>
+<div><h2>Sort by how often you reach for it</h2>
+<ul><li><b>Daily:</b> front of the drawer, top trays, 6U or shallower. That is 35 mm deep inside, so fingers reach the floor.</li>
+<li><b>Monthly:</b> the 12U bins under the trays. One lift gets you there.</li>
+<li><b>Rare:</b> the back, or the bottom of a three-layer stack.</li>
+<li><b>Labels:</b> on the top rim, facing up. On each tray, also list what is below it. Cullenect labels are 36 × 11 mm per cell and swap without a new bin.</li>
+<li><b>Lids:</b> only for parts that spill or travel. They add a step every time.</li>
+<li><b>Drawer units:</b> better on a shelf. Inside a drawer they need about 90 mm of free space in front.</li></ul></div>
+</div></section>
+
+<section class="band"><div class="w two">
+<div><h2>Shape saves filament, settings barely do</h2>
+<p>Filament for one 84 × 84 mm bin, about 126 to 130 mm tall.</p><div class="bars" id="fil"></div></div>
+<div><h3>What helped, and what did not</h3>
+<ul><li><b>Thicker layers:</b> 0.24 mm layers with 10% infill cut time by 13–15%, but filament by under 2%.</li>
+<li><b>Hollow-base “lite” bins:</b> 17% less filament at 12U and 24% less at 6U.</li>
+<li><b>No lip:</b> leave it off any bin that never carries another.</li>
+<li><b>Full plates:</b> each print job has about 7 minutes of fixed start-up, so group parts.</li>
+<li><b>Vase mode:</b> the Rebuilt notes show 68 g instead of 115 g for a 4 × 2 bin at 6U. But the base must be glued on, and one designer reports cracked bins.</li></ul></div>
+</div></section>
+
+<section class="band steel"><div class="w">
+<h2>Print this small batch first</h2>
+<p>Before printing, stand a 130 mm strip of cardboard in the drawer and close it. The whole batch takes about 295 g and 7 hours. Use it for a week before you print more.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Made with</th><th>Filament</th><th>Time</th></tr></thead><tbody id="batch"></tbody></table>
+<p class="note" style="margin-top:14px">For the flat box in Gridfinity Extended, set <code>flat_base="rounded"</code>, <code>lip_style="none"</code> and <code>wall_thickness=1.2</code>.</p>
+</div></section>
+
+<section class="band"><div class="w">
+<h2>Measure these before you plan</h2>
+<ul class="check" id="chk"></ul>
+</div></section>
+
+<section class="band steel"><div class="w two">
+<div><h2>Tools and sources</h2><ul>
+<li><a href="https://github.com/kennetek/gridfinity-rebuilt-openscad">Gridfinity Rebuilt</a>: bins, lite bins and baseplates. MIT licence.</li>
+<li><a href="https://github.com/ostat/gridfinity_extended_openscad">Gridfinity Extended</a>: exact-millimetre boxes, sliding lids and <a href="https://docs.ostat.com/docs/openscad/gridfinity-extended/drawer/">drawer units</a>.</li>
+<li><a href="https://github.com/andymai/gridfinity-layout-tool">Gridfinity Layout Tool</a>: plans stacked layers and checks drawer height. See its <a href="https://github.com/andymai/gridfinity-layout-tool/blob/main/apps/docs/recipes/deep-tool-drawer.md">two-layer recipe</a>, <a href="https://github.com/andymai/gridfinity-layout-tool/blob/main/src/shared/utils/drawerCeiling.ts">height rules</a> and <a href="https://github.com/andymai/gridfinity-layout-tool/blob/main/content/gridfinity-sizes.md">size tables</a>.</li>
+<li><a href="https://github.com/CullenJWebb/Cullenect-Labels">Cullenect labels</a>: the swappable label standard.</li>
+<li><a href="https://github.com/jrymk/gridfinity-eco">Gridfinity Eco</a>: one designer’s case against small deep bins and vase mode.</li>
+<li><a href="https://kennetek.github.io/gridfinity-rebuilt-openscad/vase/">Rebuilt vase-mode notes</a>.</li></ul></div>
+<div><h2>How the numbers were made</h2>
+<p>Parts came from Gridfinity Rebuilt and Gridfinity Extended. They were measured as meshes, then sliced in Bambu Studio for a Bambu Lab P3C with a 0.4 mm nozzle, 0.20 mm layers, 15% infill and PLA.</p>
+<p>These are estimates. None of the parts had been test-printed when this page was written. Tipping forces are simple geometry, with the load centred halfway up.</p>
+<p>The calculator uses the nominal 4.4 mm lip. Rounded lips print about 3.6 mm tall, so real stacks end slightly lower. Space used assumes a 3 × 2 cell bin.</p></div>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),V=n=>`var(--${n})`;
+const R=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" ${e}/>`;
+const T=(x,y,s,t,e='')=>`<text x="${x}" y="${y}" font-size="${s}" ${e}>${t}</text>`;
+let sd=1;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+// contents: loose parts in shallow bins, upright things in tall ones
+function stuff(x,w,floor,h){let s='';sd=Math.round(h*97+7);
+ if(h>90){let p=x+3;while(p<x+w-9){const a=5+rnd()*7,b=h*(.62+rnd()*.3);s+=R(p,floor-b,a,b,V('part'),'rx="1.5"')+R(p,floor-b,a,4,V('bin'),'rx="1.5" opacity=".55"');p+=a+2}}
+ else for(let y=3.4;y<h*.62;y+=5.6)for(let p=x+4+rnd()*2;p<x+w-4;p+=6.6){const a=2.5+rnd()*.8,q=[0,1,2,3,4,5].map(k=>{const g=k*1.047+rnd()*.3;return(p+a*Math.cos(g)).toFixed(1)+','+(floor-y+a*Math.sin(g)).toFixed(1)}).join(' ');s+=`<polygon points="${q}" fill="${V('part')}"/><circle cx="${p.toFixed(1)}" cy="${(floor-y).toFixed(1)}" r="1" fill="${V('in')}"/>`}
+ return s}
+// one column of bins. Y axis is mm, drawer floor at y=F
+function column(x,F,ls,rise,lip,fs){let z=rise,s='';ls.forEach((u,i)=>{const h=u*7,top=i==ls.length-1,c=top&&ls.length>1&&u<=8?V('yel'):V('bin'),b=F-z,w=83.5;
+ s+=stuff(x+1.3,w-2.6,b-7,h-7)+R(x+2.95,b-4.8,w-5.9,4.8,c)+R(x,b-7,w,2.4,c)+R(x,b-h,1.4,h-5,c)+R(x+w-1.4,b-h,1.4,h-5,c);
+ if(!top||lip)s+=`<path d="M${x} ${b-h}v-4.2l2.4 3v1.2zM${x+w} ${b-h}v-4.2l-2.4 3v1.2z" fill="${c}"/>`;
+ const t=u+'U',tw=fs*(t.length*.62+.8);s+=R(x+w/2-tw/2,b-7-(h-7)/2-fs*.75,tw,fs*1.5,V('in'),'rx="1.5"')+T(x+w/2,b-7-(h-7)/2+fs*.36,fs,t,`text-anchor="middle" font-weight="600" fill="${V('ink')}"`);z+=h});return s}
+
+let L=[12,6];const presets=[['6U only',[6]],['One 18U',[18]],['12U + 6U',[12,6]],['9U + 9U',[9,9]],['Three 6U',[6,6,6]],['Six 3U',[3,3,3,3,3,3]]];
+function calc(){const H=Math.min(400,Math.max(40,+$('H').value||140)),p=+$('P').value,U=L.reduce((a,b)=>a+b,0),top=p+U*7+4.4;return{H,p,U,top,spare:H-top,use:U*7-L.length*7}}
+function draw(){const{H,p,top}=calc(),W=$('draw').clientWidth||600,n=W<520?2:3,vw=n*84+30,M=Math.max(H,top)+8,k=W/vw,fs=13/k,F=M;
+ let s=R(12,F-H,n*84+8,H,V('steel'));for(let i=0;i<n;i++)s+=column(14+i*84,F,L,p,true,fs*1.15);
+ if(p)s+=R(12,F-p,n*84+8,p,V('part'));
+ s+=R(3,F-H+3,9,H,V('red'),'rx="1.5"')+R(-3,F-H*.66,6,H*.2,V('part'),'rx="2"')+R(3,F,n*84+20,3,V('bin'))+R(n*84+20,F-H+12,3,H-9,V('bin'));
+ const over=top>H;s+=`<line x1="0" x2="${vw}" y1="${F-H}" y2="${F-H}" stroke="${over?V('redtext'):V('ink')}" stroke-width="${2/k}" stroke-dasharray="${6/k} ${4/k}"/>`;
+ const d=$('draw');d.setAttribute('viewBox',`-4 ${-fs*1.5} ${vw+4} ${M+6+fs*1.5}`);
+ s+=T(vw,(over?Math.min(F-H,F-top):F-H)-fs*.5,fs,`Closed drawer limit, ${H} mm`,`text-anchor="end" fill="${V('ink')}" stroke="${V('in')}" stroke-width="${3/k}" paint-order="stroke"`);d.innerHTML=s}
+function show(){const c=calc(),f=x=>(Math.round(x*10)/10)+' mm';
+ $('o1').textContent=f(c.top);$('o2').textContent=f(c.spare);$('o3').textContent=f(c.use);$('o4').textContent=c.spare<0?'–':Math.round(c.use/c.H*94.13)+'%';
+ const m=Math.max(0,Math.floor((c.H-c.p-4.4-3)/7)),y=$('say');y.className=c.spare<0?'bad':'';
+ y.textContent=c.spare<0?`Too tall. Remove ${Math.ceil(-c.spare/7)}U or more.`:c.spare<5?'Fits on paper, but tight. Check the closed height first.':c.spare>24?`Fits, with room to spare. This drawer can take up to ${m}U.`:'Fits with a safe gap.';
+ $('pre').innerHTML=presets.map(([t,a],i)=>`<button data-i="${i}" aria-pressed="${a.join()==L.join()}">${t}</button>`).join('');
+ $('ls').innerHTML=L.map((u,i)=>({u,i})).reverse().map(({u,i})=>`<div class="l"><b class="n">${L.length==1?'Bin':i==0?'Bottom':i==L.length-1?'Top':'Layer '+(i+1)}: ${u}U</b><button data-a="-" data-l="${i}" aria-label="Make layer ${i+1} shorter" ${u<3?'disabled':''}>−</button><button data-a="+" data-l="${i}" aria-label="Make layer ${i+1} taller" ${u>49?'disabled':''}>+</button>${L.length>1?`<button class="x" data-a="x" data-l="${i}" aria-label="Remove layer ${i+1}">Remove</button>`:''}</div>`).join('');
+ $('add').disabled=L.length>5;draw()}
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){const i=b.dataset.i;L=[...presets[i][1]];show();$('pre').children[i].focus({preventScroll:true})}};
+$('ls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{a,l}=b.dataset;if(a=='x')L.splice(l,1);else L[l]+=a=='+'?1:-1;show();const q=$('ls').querySelector(`[data-a="${a}"][data-l="${Math.min(l,L.length-1)}"]:not(:disabled)`)||$('add');q.focus({preventScroll:true})};
+$('add').onclick=()=>{L.push(3);show()};$('H').oninput=show;$('P').onchange=show;
+
+// six ways
+const six=[['Short bins',24,'60 g, 1 h 23 min','Easy to reach, but most of the height is empty.',[6]],
+['One tall bin',80,'105 g, 2 h 3 min','Good for tall items. Small parts get lost.',[18]],
+['Plain tall box',87,'85 g, 1 h 28 min','Densest and cheapest. Best for things filed on edge.','box'],
+['Bin and tray',75,'145 g, 3 h 9 min','One lift reaches everything. Best for small parts.',[12,6]],
+['Three layers',71,'179 g, 4 h 9 min','Two lifts to reach the bottom. Use for rare items.',[6,6,6]],
+['Drawer unit',56,'305 g, 6 h 20 min','Needs clear space in front, so better on a shelf.','unit']];
+$('six').innerHTML=six.map(([t,p,g,d,a],i)=>{let s=R(0,0,92,140,i%1?'':V('steel'));
+ if(a=='box')s+=[...Array(9)].map((_,k)=>R(9+k*8.4,140-88-(k*37%5)*7,5.4,87+(k*37%5)*7,V('part'),'rx="1"')).join('')+R(4,10,1.6,130,V('bin'))+R(86.4,10,1.6,130,V('bin'))+R(4,138.4,84,1.6,V('bin'));
+ else if(a=='unit')s+=R(4,27,84,113,V('bin'))+[0,1,2].map(k=>R(6.5,30+k*37,79,33,V('in'))+stuff(8,76,62+k*37,26)+R(36,42+k*37,20,5,V('bin'),'rx="2"')).join('');
+ else s+=column(4.2,140,a,0,a.length>1||a[0]==6,9.5);
+ return `<div class="${i==3?'best':''}"><svg viewBox="0 -2 92 144" role="img" aria-label="${t}, side view">${s}<path d="M0 0H92" stroke="${V('ink')}" stroke-width="1" stroke-dasharray="4 3"/><path d="M0 141H92" stroke="${V('ink')}" stroke-width="1.6"/></svg><div class="n">${p}%</div><h3>${t}</h3><p>${d}</p><p class="note">${g}</p></div>`}).join('');
+
+// joint close-up, mm; x=0 is the grid line
+function joint(){const W=$('joint').clientWidth||500,k=W/32,f=14/k,y=z=>(12.6-z).toFixed(2),P=a=>a.map(([x,z])=>x+','+y(z)).join(' ');
+ const b=[[3.2,0],[2.4,.8],[2.4,2.6],[.25,4.75],[.25,12],[1.5,12],[1.5,7],[16,7],[16,0]],pl=[[2.92,0],[2.15,.8],[2.15,2.6],[.75,4]];
+ const c=(x,z,t,col)=>T(x,y(z),f,t,`text-anchor="middle" font-weight="600" fill="${col}"`),on=V('in');
+ $('joint').setAttribute('viewBox','-16 0 32 14.6');
+ $('joint').innerHTML=`<polygon points="${P(b)}" fill="${V('bin')}"/><polygon points="${P(b.map(([x,z])=>[-x,z]))}" fill="${V('bin')}"/><polygon points="${P([...pl,...pl.map(([x,z])=>[-x,z]).reverse()])}" fill="${V('yel')}"/>`+R(-16,12.6,32,.35,V('ink'))
+ +c(0,1.4,'Plate','#1b1f22')+c(-9,3.2,'Bin foot',on)+c(9.2,3.2,'7 mm floor',on)+c(9,9,'Inside of bin',V('ink'))+c(-9,9,'Inside of bin',V('ink'))+T(-16,13.1+f*.95,f,'Drawer floor',`fill="${V('ink')}"`)}
+
+$('cells').innerHTML=[['Half cell',73,21,21],['1 × 1',86,42,42],['3 × 2',94,126,84]].map(([t,p,w,h])=>{const o=1.25,g=.25;return `<div><svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${R(g,g,w-.5,h-.5,V('bin'),'rx="3"')}${R(g+o,g+o,w-.5-2*o,h-.5-2*o,V('in'),'rx="2"')}</svg><b class="n">${p}%</b><span>${t}</span></div>`}).join('');
+
+function plan(){const W=$('plan').clientWidth||500,k=W/384,f=14/k,bx=(x,y,w,l,c,t,u,ink)=>{const X=3+x*42,Y=452-(y+l)*42,cx=X+w*21,cy=Y+l*21,col=ink||'#fff';
+ return R(X+1,Y+1,w*42-2,l*42-2,c,'rx="4"')+(w==1?T(cx,cy,f,`${t}  ${u}`,`transform="rotate(-90 ${cx} ${cy})" dy="${f*.35}" text-anchor="middle" font-weight="600" fill="${col}"`):T(cx,cy-f*.15,f*1.15,t,`text-anchor="middle" font-weight="600" fill="${col}"`)+T(cx,cy+f*1.1,f,u,`text-anchor="middle" fill="${col}"`))};
+ const g='#3c464d',y='#ffd21f',i='#1b1f22';let s=R(1,1,382,452,V('steel'),`stroke="${V('ink')}" stroke-width="2"`);
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=bx(a*3,b*2,3,2,y,'A','12U + 6U',i);
+ s+=bx(0,6,4,4,V('red'),'B','File box')+bx(4,6,2,2,g,'C','18U')+bx(6,6,2,2,g,'C','18U')+bx(4,8,2,2,g,'C','18U')+bx(8,6,1,2,g,'D','Bottles')+bx(6,8,3,2,g,'E','6U × 3')
+ +T(192,18+f*.2,f,W<420?'30 mm spare strip':'30 mm spare: filler or half-cell bins',`text-anchor="middle" fill="${V('ink')}"`)+R(-3,454,390,9,V('red'),'rx="2"')+T(192,463+f*1.25,f,'Drawer front',`text-anchor="middle" fill="${V('ink')}"`);
+ $('plan').setAttribute('viewBox',`-3 0 390 ${466+f*1.5}`);$('plan').innerHTML=s}
+
+const bars=(id,a,max,u)=>$(id).innerHTML=a.map(([t,v,h])=>`<div class="${h?'hi':''}"><span><span>${t}</span><b>${v}${u}</b></span><i style="width:${v/max*100}%"></i></div>`).join('');
+bars('tip',[['1 cell wide',.27],['2 cells wide',.6],['3 cells wide',.92,1]],.92,' g');
+bars('fil',[['Gridfinity Extended, default walls',99],['Gridfinity Rebuilt, with lip',83],['Gridfinity Rebuilt, no lip',79],['Plain flat box, 1.2 mm walls',66],['Extended, 0.95 mm walls and efficient floor',53,1]],99,' g');
+const head=['Part','Made with','Filament','Time'];
+$('batch').innerHTML=[['3 × 2 bin, 12U','Gridfinity Rebuilt','85 g','1 h 46 min'],['3 × 2 tray, 6U, six compartments','Gridfinity Rebuilt','70 g','1 h 54 min'],['Flat box, 126 × 84 × 130 mm','Gridfinity Extended','85 g','1 h 28 min'],['4 × 5 thin baseplate, no magnets','Gridfinity Rebuilt','29 g','51 min'],['Holder for two dropper bottles (optional)','Custom part','25 g','52 min']].map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${head[i]}">${c}</td>`).join('')+'</tr>').join('');
+$('chk').innerHTML=['Clear height with the drawer closed, at the front, middle and back','Inside width and length, at the floor and at the top','Rails, screws or lips that stick into the space','How far the drawer opens, and its weight limit','Diameter and height of any bottle or tall item','A list of items: rough quantity, largest size, and daily, monthly or rare use'].map((t,i)=>`<li><label for="k${i}"><input type="checkbox" id="k${i}">${t}</label></li>`).join('');
+show();joint();plan();
+let lw=0;const ro=new ResizeObserver(()=>{if(innerWidth!=lw){lw=innerWidth;draw();joint();plan()}});ro.observe(document.body);
+}
+</script>
+</body>
+</html>
